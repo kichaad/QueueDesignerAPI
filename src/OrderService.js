@@ -257,7 +257,7 @@ class OrderService {
     if (!values.length) throw new Error("В текущем производственном списке нет строк для выгрузки в Excel.");
 
     const columns = isMasterMatrix
-      ? ["#"].concat(masterSupplyColumns.map(group => group.title), ["Дедлайн", "Договор / клиент", "Изделие", "Корпус", "Корпус МДФ", "Крашеный ЛДСП", "Фасад МДФ", "Фасад Шпон"])
+      ? ["#"].concat(masterSupplyColumns.map(group => group.title), ["Дедлайн", "Заказ", "Изделие", "Корпус", "Корпус МДФ", "Крашеный ЛДСП", "Фасад МДФ", "Фасад Шпон"])
       : isCompactProduction ? ["#", "Дедлайн", "Договор / клиент", "Изделие", "Тип изделия", "Площадь, м²", "Этап", isLaunch ? "Конструктор" : "Статус"]
       : ["#", "Дедлайн", "Договор", "Клиент", "Изделие", "Тип изделия", "Площадь, м²", "Этап", "Статус"];
     const xlsxMimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
