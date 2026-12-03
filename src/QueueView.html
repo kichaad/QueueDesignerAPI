@@ -2101,8 +2101,8 @@ static exportProductionExcel(button) {
             return {
                 number: index + 1,
                 deadline: this.formatDeadline(order.deadline),
-                orderMeta: [String(order.contract || "").trim(), String(order.client || "").trim()].filter(Boolean).join("\n"),
-                product: this.getMasterProductExportLabel(order),
+                orderMeta: String(order.contract || "").trim(),
+                product: [String(order.client || "").trim(), this.getMasterProductExportLabel(order)].filter(Boolean).join("\n"),
                 supplySignals: order.supplySignals || {},
                 corpus: this.getMasterFlowText(order, "Корпус"),
                 corpusMdf: this.getMasterFlowText(order, "Корпус МДФ"),
