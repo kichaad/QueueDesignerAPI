@@ -4,6 +4,12 @@ function doGet(e) {
     return Api.handleGet(e);
   }
 
+  // После перехода очереди в SQL старый браузерный интерфейс больше не открываем.
+  // API с resource и doPost остаются доступными для серверных интеграций.
+  if (typeof TimewebConstructorSql !== 'undefined' && TimewebConstructorSql.frozen()) {
+    return HtmlService.createHtmlOutputFromFile('Moved').setTitle('Приложение переехало');
+  }
+
   // Иначе открываем приложение
   const template = HtmlService.createTemplateFromFile('Index');
   template.appUrl = ScriptApp.getService().getUrl();
