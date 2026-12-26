@@ -38,3 +38,32 @@ context.S.ensureOrderColumn('Очередь производства');const pro
 context.C.apply({schema:1,eventId:2,productionOrderId:101,fields:{'ID заказа на производство':101,'Этап':'Очередь','Очередь производства':10},notification:null});
 assert.equal(rows[1][prodCol],60,'production handoff must follow the live production queue');
 console.log('SQL handoff allocates a production priority after all existing production orders');
+
+/* Browser GET switches to the migration notice only when SQL owns the queue. */
+const calls=[];
+const migrationOutput={setTitle(title){calls.push(['title',title]);return this;}};
+const legacyOutput={setTitle(){return this;},setXFrameOptionsMode(){return this;}};
+const webContext=vm.createContext({
+  PropertiesService:{getScriptProperties:()=>({getProperty:key=>props.get(key)})},
+  Api:{handleGet:e=>({GET:e}),handlePost:e=>({POST:e})},
+  ScriptApp:{getService:()=>({getUrl:()=> 'legacy-url'})},
+  HtmlService:{
+    createHtmlOutputFromFile:name=>{calls.push(['notice',name]);return migrationOutput;},
+    createTemplateFromFile:name=>{calls.push(['legacy',name]);return {evaluate:()=>legacyOutput};},
+    XFrameOptionsMode:{ALLOWALL:'ALLOWALL'}
+  }
+});
+vm.runInContext(fs.readFileSync('src/TimewebConstructorSql.js','utf8'),webContext);
+vm.runInContext(fs.readFileSync('src/Code.js','utf8'),webContext);
+assert.equal(webContext.doGet({parameter:{}}),migrationOutput);
+assert.deepEqual(calls,[['notice','Moved'],['title','Приложение переехало']]);
+assert.match(fs.readFileSync('src/Moved.html','utf8'),/href="https:\/\/app\.dcw\.moscow\/" target="_top"/);
+const apiGet={parameter:{resource:'orders'}},apiPost={postData:{contents:'{}'}};
+assert.equal(webContext.doGet(apiGet).GET,apiGet);
+assert.equal(webContext.doPost(apiPost).POST,apiPost);
+assert.equal(calls.length,2,'API requests must not open an HTML page');
+props.delete('TIMEWEB_CONSTRUCTOR_SQL_ENABLED');
+assert.equal(webContext.doGet({parameter:{}}),legacyOutput);
+assert.deepEqual(calls[2],['legacy','Index']);
+props.set('TIMEWEB_CONSTRUCTOR_SQL_ENABLED','enabled');
+console.log('Legacy browser migration notice, API GET/POST and rollback: OK');
