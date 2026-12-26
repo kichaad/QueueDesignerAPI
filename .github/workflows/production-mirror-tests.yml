@@ -20,6 +20,7 @@ on:
       - 'src/Config.js'
       - 'tests/release-version.cjs'
       - 'scripts/check-source.cjs'
+      - '.github/workflows/apps-script.yml'
       - '.github/workflows/production-mirror-tests.yml'
   workflow_dispatch:
 permissions:

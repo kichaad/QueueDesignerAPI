@@ -1,5 +1,11 @@
 name: Apps Script
 on:
+  push:
+    branches: [master]
+    paths:
+      - 'src/**'
+      - '.clasp.json'
+      - '.github/workflows/apps-script.yml'
   workflow_dispatch:
     inputs:
       operation:
@@ -40,7 +46,7 @@ jobs:
         env:
           CLASP_AUTH_JSON: ${{ secrets.CLASP_AUTH_JSON }}
           DEPLOYMENT_ID: ${{ vars.GAS_DEPLOYMENT_ID }}
-          OPERATION: ${{ inputs.operation }}
+          OPERATION: ${{ github.event_name == 'push' && 'publish' || inputs.operation }}
         run: |
           set -euo pipefail
           test -n "$CLASP_AUTH_JSON" || { echo 'Missing CLASP_AUTH_JSON secret'; exit 1; }
