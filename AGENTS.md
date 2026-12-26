@@ -1,13 +1,9 @@
 # Publication
 
-The owner has requested that agents handle Apps Script publication themselves after requested application changes. Use the existing GitHub Actions workflow; Google credentials stay in GitHub, not in the Codex workspace.
+The owner has requested that agents handle Apps Script publication themselves after requested application changes, using connected integrations only. Google credentials stay in GitHub, not in the Codex workspace. Do not use a browser.
 
-A GitHub connector error or HTTP 403 does not establish that the environment's GitHub CLI lacks Actions access. Before asking the owner to run the workflow manually, check `gh auth status` without exposing tokens and try the CLI:
+The existing `Apps Script` workflow automatically publishes on pushes to `master` that change `src/**`, `.clasp.json`, or the publication workflow itself. Changes from a task branch must go through a tested pull request; do not publish from the task branch.
 
-```sh
-gh workflow run apps-script.yml --repo kichaad/QueueDesignerAPI --ref master -f operation=publish
-```
+After merging, use the GitHub integration to find the `push` workflow run for the exact merged commit SHA, monitor it to completion, verify that the deployment step succeeded, and report its URL and actual result. A merged PR alone is not proof of publication. Do not rerun successful publication unnecessarily.
 
-First validate the change and push the intended commit. Confirm the dispatched run's head SHA matches that commit. Watch the run to completion and report its URL and actual result. Use `operation=verify` for access-only diagnosis without publication. Do not rerun successful publication unnecessarily.
-
-If CLI dispatch also fails, report the specific operation and HTTP error. Git push access and secret-settings access are separate from Actions dispatch access. Never print credentials or request secret values in chat.
+Manual workflow dispatch remains available for `verify`, `compare`, and `publish`. Use it only when needed and supported by the available integration, and report any limitation rather than switching to a browser. Never print credentials or request secret values in chat.
